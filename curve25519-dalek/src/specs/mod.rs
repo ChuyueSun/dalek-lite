@@ -2,6 +2,10 @@ pub mod core_specs;
 
 pub mod edwards_specs;
 
+// Editable bridge specs (Montgomery↔Edwards map) relocated out of
+// edwards_specs/montgomery_specs for the --no-bridge-specs rung.
+pub mod decompress_bridge_specs;
+
 pub mod proba_specs;
 
 pub mod field_specs;

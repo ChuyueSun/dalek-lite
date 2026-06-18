@@ -47,6 +47,11 @@ use crate::scalar::Scalar;
 use crate::specs::field_specs_u64::*;
 #[allow(unused_imports)]
 use crate::specs::montgomery_specs::*;
+// `montgomery_to_edwards_affine` was relocated to `decompress_bridge_specs`
+// (editable for the --no-bridge-specs rung); re-export so the canonical path
+// `edwards_specs::montgomery_to_edwards_affine` and all glob importers resolve.
+#[allow(unused_imports)]
+pub use crate::specs::decompress_bridge_specs::montgomery_to_edwards_affine;
 
 #[cfg(verus_keep_ghost)]
 #[allow(unused_imports)]
@@ -1091,37 +1096,6 @@ pub open spec fn normalize_sign(sign: u8) -> u8 {
         0u8
     } else {
         1u8
-    }
-}
-
-/// Spec for Montgomery-to-Edwards conversion with sign bit selection.
-///
-/// Converts Montgomery u-coordinate to Edwards affine (x, y) via:
-/// 1. Birational map: y = (u-1)/(u+1)
-/// 2. Decompression: recover x from y with given sign_bit
-///
-/// **Sign normalisation when y² = 1:** In this case x = 0, so x is even and
-/// the only valid sign is 0. The exec code (`to_edwards` in montgomery.rs)
-/// naturally produces sign 0 because negating 0 is a no-op. We mirror that
-/// here by forcing `effective_sign = 0`.
-///
-/// Returns identity (0, 1) on failure (u = -1 or invalid y).
-pub open spec fn montgomery_to_edwards_affine(u: nat, sign_bit: u8) -> (nat, nat) {
-    if u == field_sub(0, 1) {
-        // u = -1: birational map has zero denominator
-        edwards_identity()
-    } else {
-        let y = edwards_y_from_montgomery_u(u);
-        // y² = 1 ⟹ x = 0 ⟹ sign must be 0 (see doc comment above).
-        let effective_sign = if field_square(y) == 1 {
-            0u8
-        } else {
-            sign_bit
-        };
-        match edwards_decompress_from_y_and_sign(y, effective_sign) {
-            Some(P) => P,
-            None => edwards_identity(),
-        }
     }
 }
 

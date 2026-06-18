@@ -34,6 +34,11 @@ use crate::lemmas::common_lemmas::to_nat_lemmas::lemma_u8_32_as_nat_first_byte_o
 use crate::montgomery::ProjectivePoint;
 #[allow(unused_imports)]
 use crate::specs::field_specs_u64::*;
+// `edwards_y_from_montgomery_u` was relocated to `decompress_bridge_specs`
+// (editable for the --no-bridge-specs rung); re-export so the canonical path
+// `montgomery_specs::edwards_y_from_montgomery_u` and all importers resolve.
+#[allow(unused_imports)]
+pub use crate::specs::decompress_bridge_specs::edwards_y_from_montgomery_u;
 #[cfg(verus_keep_ghost)]
 #[allow(unused_imports)]
 use vstd::arithmetic::div_mod::lemma_small_mod;
@@ -295,17 +300,6 @@ pub open spec fn montgomery_u_from_edwards_y(y: nat) -> nat {
         let numerator = field_add(1, y);
         field_mul(numerator, field_inv(denom))
     }
-}
-
-/// Map Montgomery u to Edwards affine y via y = (u-1)/(u+1).
-/// Recommends u != -1 to avoid division by zero.
-pub open spec fn edwards_y_from_montgomery_u(u: nat) -> nat
-    recommends
-        u != field_sub(0, 1),
-{
-    let denom = field_add(u, 1);
-    let numerator = field_sub(u, 1);
-    field_mul(numerator, field_inv(denom))
 }
 
 /// Extract the u-coordinate from a ProjectivePoint (U:W) as u = U/W.
